@@ -6,7 +6,9 @@ Markdown backlog into an immutable plan, executes tasks in isolated worktrees,
 validates declared ownership and repository commands, and serializes accepted
 changes into a build integration branch.
 
-In the Proofloom ecosystem, a human or repository authority selects direction,
+AgentFlow is the execution component of the [WALE platform](https://github.com/TOTALLYMAJOR/Wale#readme). It turns an approved objective into a software change and returns the revision and validation evidence so the outcome can be independently checked.
+
+Within WALE, a human or repository authority selects direction,
 adopts work, and approves scope. Proofloom may investigate and prepare a governed
 handoff; AgentFlow alone plans, dispatches, executes, validates, integrates, and
 returns implementation receipts for that approved work. Traffic Control Pilot
