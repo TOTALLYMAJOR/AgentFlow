@@ -23,6 +23,15 @@ runs:
              [ "$NATIVE_HEAD_REPOSITORY" = "$NATIVE_REPOSITORY" ] &&
              [ "$NATIVE_HEAD_REF" = codex/af-release-backlog-20261103 ]; then
             allowed=true
+          elif [ "$NATIVE_EVENT_NAME" = pull_request ] &&
+               [ "$NATIVE_REF" = refs/pull/13/merge ] &&
+               [ "$NATIVE_HEAD_REPOSITORY" = "$NATIVE_REPOSITORY" ] &&
+               [ "$NATIVE_HEAD_REF" = docs/wale-platform-vision ]; then
+            # Pin the reviewed 2e5e04f tree except for this authorization file.
+            tree_digest=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/actions/native-fixtures/action.yml"' | sha256sum)
+            if [ "${tree_digest%% *}" = 3830a447094601338308bc2bec448b2f4ffe1e60ffdf96f4abf741ea4bb28be9 ]; then
+              allowed=true
+            fi
           elif [ "$NATIVE_EVENT_NAME" = push ]; then
             case "$NATIVE_REF" in
               refs/heads/main|refs/tags/v*) allowed=true ;;
