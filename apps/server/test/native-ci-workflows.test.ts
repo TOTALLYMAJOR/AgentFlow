@@ -6,7 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-interface RunStep {
+interface VerificationGate {
+  'continue-on-error'?: boolean | string;
+  if?: string;
+}
+
+interface RunStep extends VerificationGate {
   name?: string;
   run?: string;
   uses?: string;
@@ -15,7 +20,7 @@ interface RunStep {
 }
 
 interface Workflow {
-  jobs: Record<string, { steps: RunStep[] }>;
+  jobs: Record<string, VerificationGate & { steps: RunStep[] }>;
 }
 
 const repositoryRoot = fileURLToPath(new URL('../../..', import.meta.url));
@@ -102,6 +107,18 @@ function runReleaseStep(name: string, root: string, extraEnvironment: Record<str
     },
   });
 }
+
+it('GHA-031: the required verify job and its verifier cannot silently soft-fail', () => {
+  const job = workflow('.github/workflows/verify.yml').jobs.verify;
+  if (!job) throw new Error('Required verify job is missing');
+  job['continue-on-error'] = true; // Negative control in the parsed fixture only.
+  const verification = job.steps.filter((step) => step.run?.includes('npm run verify'));
+  expect(verification).toHaveLength(1);
+  for (const gate of [job, ...verification]) {
+    expect([undefined, false]).toContain(gate['continue-on-error']);
+    expect(gate.if).toBeUndefined();
+  }
+});
 
 describe('native CI confidentiality', () => {
   for (const [path, job, command] of [
